@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ImportDialog from './components/ImportDialog.vue'
 import { downloadTemplate } from './utils/excel.js'
+import { createResultImage } from './utils/resultImage.js'
 import { loadJSON, removeKeys, STORAGE_KEYS, samplePeople, saveJSON } from './utils/storage.js'
 
 const people = ref([])
@@ -11,6 +12,9 @@ const selectedGroups = ref([])
 const flashing = ref({})
 const isSample = ref(false)
 const showImport = ref(false)
+const resultImageOpen = ref(false)
+const resultImageUrl = ref('')
+const imageBusy = ref(false)
 const toast = ref({ visible: false, text: '', type: 'success' })
 
 let ready = false
@@ -119,6 +123,51 @@ async function downloadTemplateFile() {
   }
 }
 
+function releaseResultImage() {
+  if (resultImageUrl.value) URL.revokeObjectURL(resultImageUrl.value)
+  resultImageUrl.value = ''
+}
+
+async function openResultImage() {
+  if (!activeGroups.value.length) {
+    notify('请先勾选参与抽签的组别', 'warn')
+    return
+  }
+  imageBusy.value = true
+  try {
+    const blob = await createResultImage({
+      groups: activeGroups.value.map((group) => ({ name: group.name, count: group.count })),
+      current: current.value,
+      history: history.value
+    })
+    releaseResultImage()
+    resultImageUrl.value = URL.createObjectURL(blob)
+    resultImageOpen.value = true
+  } catch {
+    notify('结果图生成失败，请重试', 'warn')
+  } finally {
+    imageBusy.value = false
+  }
+}
+
+function closeResultImage() {
+  resultImageOpen.value = false
+  releaseResultImage()
+}
+
+function saveResultImage() {
+  if (!resultImageUrl.value) return
+  const now = new Date()
+  const pad = (value) => String(value).padStart(2, '0')
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`
+  const link = document.createElement('a')
+  link.href = resultImageUrl.value
+  link.download = `抽取结果-${stamp}.png`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+}
+
 function handleImport(payload) {
   const imported = payload.people
   let next
@@ -173,7 +222,10 @@ onMounted(() => {
   ready = true
 })
 
-onBeforeUnmount(() => clearTimeout(toastTimer))
+onBeforeUnmount(() => {
+  clearTimeout(toastTimer)
+  releaseResultImage()
+})
 </script>
 
 <template>
@@ -253,6 +305,10 @@ onBeforeUnmount(() => clearTimeout(toastTimer))
         <div class="board-head">
           <h2>抽取结果</h2>
           <span v-if="isSample" class="badge">示例名单 · 导入 Excel 后可替换</span>
+          <button class="btn btn-image" :disabled="!activeGroups.length || imageBusy" @click="openResultImage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            {{ imageBusy ? '生成中…' : '生成结果图' }}
+          </button>
         </div>
 
         <div v-if="activeGroups.length" class="grid-container">
@@ -273,11 +329,31 @@ onBeforeUnmount(() => clearTimeout(toastTimer))
           <span>在上方勾选组别，或导入名单后即可开始抽签</span>
         </div>
 
-        <p class="footer">同页展示已选组别，抽完定格姓名，方便手机截图公示。抽取记录保存在本机浏览器。</p>
+        <p class="footer">同页展示已选组别，抽完定格姓名；点击「生成结果图」可把整张名单合成一张图片，手机端一次保存即可分享，无需拼图。</p>
       </section>
     </main>
 
     <ImportDialog v-if="showImport" @close="showImport = false" @import="handleImport" />
+
+    <div v-if="resultImageOpen" class="overlay" @click.self="closeResultImage">
+      <div class="dialog image-dialog">
+        <div class="dialog-head">
+          <div>
+            <h2>抽取结果长图</h2>
+            <p>已选组别的名单已合并为一张图片，可一次保存或分享</p>
+          </div>
+          <button class="icon-btn" aria-label="关闭" @click="closeResultImage">×</button>
+        </div>
+        <div class="dialog-body image-body">
+          <img :src="resultImageUrl" alt="抽取结果长图" />
+          <p class="image-tip">手机上长按图片保存到相册后直接分享，无需逐屏截图再拼图。</p>
+        </div>
+        <div class="dialog-foot">
+          <button class="btn btn-soft" @click="closeResultImage">关闭</button>
+          <button class="btn btn-primary" @click="saveResultImage">下载图片</button>
+        </div>
+      </div>
+    </div>
 
     <div v-if="toast.visible" class="toast" :class="toast.type">{{ toast.text }}</div>
   </div>

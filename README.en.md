@@ -9,6 +9,7 @@ A Vue 3 + Vite app for drawing names by group. It keeps the "no repeat within a 
 - Import `.xlsx`, `.xls` or `.csv` rosters with preview, validation and append/replace modes.
 - Download a ready-to-use Excel template from the UI (also in `public/`).
 - Persist roster, draw history and group selection in localStorage.
+- Export all selected groups' results as one PNG long image, ready to save or share on mobile without stitching screenshots.
 
 ## Getting started
 
