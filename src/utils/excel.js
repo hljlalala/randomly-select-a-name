@@ -1,4 +1,16 @@
+import { defaultRoster } from './defaultRoster.js'
+
 let xlsxPromise = null
+
+// 模板只放少量演示数据，避免下载后还要删掉大量示例行
+const demoPeople = [
+  { name: '张三', group: '语文' },
+  { name: '李四', group: '语文' },
+  { name: '王五', group: '数学' },
+  { name: '赵六', group: '数学' },
+  { name: '孙七', group: '英语' }
+]
+const demoGroups = ['语文', '数学', '英语']
 function loadXLSX() {
   if (!xlsxPromise) xlsxPromise = import('xlsx')
   return xlsxPromise
@@ -111,30 +123,31 @@ export async function buildTemplateWorkbook() {
   const XLSX = await loadXLSX()
   const workbook = XLSX.utils.book_new()
 
+  // 第一个工作表只放简单演示数据，用户按自己的名单替换/增删即可
   const roster = XLSX.utils.aoa_to_sheet([
     ['姓名', '组别'],
-    ['张三', '语文'],
-    ['李四', '语文'],
-    ['王五', '数学'],
-    ['赵六', '数学'],
-    ['孙七', '英语']
+    ...demoPeople.map((person) => [person.name, person.group])
   ])
   roster['!cols'] = [{ wch: 18 }, { wch: 18 }]
   XLSX.utils.book_append_sheet(workbook, roster, '名单')
 
   const wide = XLSX.utils.aoa_to_sheet([
-    ['语文', '数学', '英语'],
+    demoGroups,
     ['张三', '王五', '孙七'],
     ['李四', '赵六', '周八']
   ])
-  wide['!cols'] = [{ wch: 18 }, { wch: 18 }, { wch: 18 }]
+  wide['!cols'] = demoGroups.map(() => ({ wch: 18 }))
   XLSX.utils.book_append_sheet(workbook, wide, '宽表示例')
 
+  // 填写说明保留在文档内，内容与下载前弹窗的使用说明一致
+  const defaultGroups = Object.keys(defaultRoster)
   const guide = XLSX.utils.aoa_to_sheet([
     ['抽签名单填写说明'],
     [''],
-    ['方式一（推荐）', '在「名单」工作表按「姓名 / 组别」两列填写，每行一个人。'],
-    ['方式二', '在「宽表示例」这样的表中，第一行填组名，下方每列填该组成员。'],
+    ['默认组别', `页面首次打开的默认组别为：${defaultGroups.join('、')}。模板里是简单演示数据，可按需增删。`],
+    ['方式一（推荐）', '在第一个工作表「名单」按「姓名 / 组别」两列填写，每行一个人。要新增组别，直接在末尾加行，填上新组名和姓名即可。'],
+    ['方式二', '在「宽表示例」这样的表中，第一行是组名，下方每列是该组成员。要新增组别，在第一行右侧加一列新组名，再在下方填姓名；使用前请先把它移到第一个工作表。'],
+    ['导入提示', '从模板填写后导入，建议选「覆盖现有名单」；若只想把新组加到当前名单而不改动已有组，选「追加到现有名单」。'],
     ['识别范围', '程序只读取文件的第一个工作表，请把有效名单放在第一个工作表。'],
     ['去重规则', '同一组内同名人员会自动去重；不同组可以有同名人员。'],
     ['支持格式', '.xlsx / .xls / .csv'],

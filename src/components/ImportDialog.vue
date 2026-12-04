@@ -1,8 +1,8 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { downloadTemplate, parseRosterFile } from '../utils/excel.js'
+import { parseRosterFile } from '../utils/excel.js'
 
-const emit = defineEmits(['close', 'import'])
+const emit = defineEmits(['close', 'import', 'download-template'])
 
 const fileInput = ref(null)
 const file = ref(null)
@@ -60,12 +60,8 @@ async function readFile(picked) {
   }
 }
 
-async function download() {
-  try {
-    await downloadTemplate()
-  } catch {
-    error.value = '模板下载失败，请稍后重试'
-  }
+function download() {
+  emit('download-template')
 }
 
 function confirmImport() {
@@ -110,7 +106,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
 
         <div class="template-row">
-          <span>按「姓名 / 组别」两列填写最稳妥</span>
+          <span>下载前会展示使用说明，新增组直接在末尾加行即可</span>
           <button class="link" @click="download">下载 Excel 模板</button>
         </div>
 

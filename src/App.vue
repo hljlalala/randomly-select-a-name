@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ImportDialog from './components/ImportDialog.vue'
+import TemplateGuideDialog from './components/TemplateGuideDialog.vue'
 import { downloadTemplate } from './utils/excel.js'
 import { createResultImage } from './utils/resultImage.js'
 import { loadJSON, removeKeys, STORAGE_KEYS, samplePeople, saveJSON } from './utils/storage.js'
@@ -12,6 +13,7 @@ const selectedGroups = ref([])
 const flashing = ref({})
 const isSample = ref(false)
 const showImport = ref(false)
+const templateGuideOpen = ref(false)
 const resultImageOpen = ref(false)
 const resultImageUrl = ref('')
 const imageBusy = ref(false)
@@ -114,7 +116,13 @@ function clearSelection() {
   selectedGroups.value = []
 }
 
-async function downloadTemplateFile() {
+function openTemplateGuide() {
+  showImport.value = false
+  templateGuideOpen.value = true
+}
+
+async function downloadTemplateNow() {
+  templateGuideOpen.value = false
   try {
     await downloadTemplate()
     notify('模板已开始下载')
@@ -254,7 +262,7 @@ onBeforeUnmount(() => {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></svg>
             导入 Excel
           </button>
-          <button class="btn btn-soft" @click="downloadTemplateFile">
+          <button class="btn btn-soft" @click="openTemplateGuide">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
             下载模板
           </button>
@@ -333,7 +341,9 @@ onBeforeUnmount(() => {
       </section>
     </main>
 
-    <ImportDialog v-if="showImport" @close="showImport = false" @import="handleImport" />
+    <ImportDialog v-if="showImport" @close="showImport = false" @import="handleImport" @download-template="openTemplateGuide" />
+
+    <TemplateGuideDialog v-if="templateGuideOpen" @close="templateGuideOpen = false" @download="downloadTemplateNow" />
 
     <div v-if="resultImageOpen" class="overlay" @click.self="closeResultImage">
       <div class="dialog image-dialog">

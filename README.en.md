@@ -22,7 +22,7 @@ Build with `npm run build` (output in `dist/`) and preview with `npm run preview
 
 ## Excel format
 
-Only the **first worksheet** is read. Use a `姓名 / 组别` (name / group) header, one person per row, or put group names in the first row with members listed below each group. Duplicate names within the same group are removed automatically.
+Only the **first worksheet** is read. Clicking "Download template" first shows a usage guide (also kept in the workbook's 填写说明 sheet); the template itself only has a few demo rows. Add a new group by appending rows with a new group label (or adding a new column in the wide-sheet example). Use a `姓名 / 组别` (name / group) header, one person per row, or put group names in the first row with members listed below each group. Duplicate names within the same group are removed automatically.
 
 ## Scripts
 

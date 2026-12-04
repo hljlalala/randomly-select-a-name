@@ -220,6 +220,13 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .radio small { color: var(--muted); font-size: 12px; }
 .dialog-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); background: #fcfdff; }
 
+/* 模板使用说明 */
+.guide-block { margin-bottom: 16px; }
+.guide-block:last-child { margin-bottom: 0; }
+.guide-block h3 { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+.guide-block p { font-size: 13px; line-height: 1.75; color: #4c5568; }
+.guide-block b { color: var(--blue-dark); }
+
 /* 结果长图预览 */
 .image-dialog { width: min(520px, 100%); }
 .image-body { display: flex; flex-direction: column; align-items: center; gap: 14px; background: #eef1f6; }
