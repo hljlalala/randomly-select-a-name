@@ -69,3 +69,7 @@ Vue 3（Composition API）+ Vite + SheetJS（xlsx）。数据全部保存在浏�
 
 ## 演示
 ![alt text](src/assets/image.png)
+
+## 体验地址
+使用的是cloudflare网站的免费托管
+https://randomly-select-a-name.pages.dev/
